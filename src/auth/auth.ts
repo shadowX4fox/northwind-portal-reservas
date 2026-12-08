@@ -1,18 +1,11 @@
-// Portal de Reservas → Proveedor de Identidad Northwind (I-01).
+// Portal de Reservas → Servidor de Identidad Northwind (I-01), Keycloak 25.
 // Flujo de código de autorización con PKCE (ADR-002, INV-05). Los tokens viven solo en memoria:
 // el userStore es un InMemoryWebStorage y nunca localStorage ni sessionStorage (ADR-002, ADR-104, INV-06).
 // El token de acceso dura 5 minutos y se renueva en silencio con el token de refresco (ADR-104).
 import { InMemoryWebStorage, UserManager, WebStorageStateStore, type User, type UserManagerSettings } from 'oidc-client-ts';
 import { log } from '../telemetry/telemetry';
-
-// Amenazas del límite TB-02 (security, § Amenazas), cuya mitigación vive en el Proveedor de Identidad Northwind:
-// TODO(architecture): T4-R "Inicio de sesión sin rastro verificable" — "Registro de eventos de inicio de sesión en
-//   Keycloak 25 no documentado (docs/07 § 9.5)". El portal registra "Inicio de sesión completado" sin datos personales.
-// TODO(architecture): T5-D "Fuerza bruta o inundación del endpoint de inicio de sesión" — "Protección contra fuerza bruta
-//   y límite de tasa de Keycloak no documentados". El portal no implementa inicio de sesión propio (ADR-002).
-// TODO(architecture): T6-E "Asignación indebida del rol recepcion o del atributo sede" — "el proceso de alta y revisión
-//   de roles en Keycloak no está documentado". El portal no lee esos claims: la vista de sede depende de la respuesta
-//   del Servicio de Reservas a `scope=site` (ADR-105).
+// TOTP obligatorio y bloqueo de 15 minutos tras 5 intentos (security, § Salida, I-01) los aplica el Servidor de Identidad
+// Northwind en su pantalla de inicio de sesión: el portal no implementa inicio de sesión propio (ADR-002).
 export const CALLBACK_PATH = '/auth/callback';
 
 export function authSettings(authority: string, clientId: string, origin: string = window.location.origin): UserManagerSettings {
@@ -29,11 +22,12 @@ export function authSettings(authority: string, clientId: string, origin: string
     stateStore: new WebStorageStateStore({ store: window.sessionStorage }),
     automaticSilentRenew: true,
     loadUserInfo: false,
-    // TODO(architecture): semántica de fallo de I-01 no documentada — "| timeout | [NOT DOCUMENTED] | [NOT DOCUMENTED] |",
-    //   "| downstream no disponible | [NOT DOCUMENTED] | — |", "| fallo parcial | [NOT DOCUMENTED] | [NOT DOCUMENTED] |",
-    //   "| versiones incompatibles | [NOT DOCUMENTED] | [NOT DOCUMENTED] |"
-    //   (interface:portal-de-reservas→proveedor-de-identidad-northwind, líneas 112–116). Sin timeout ni reintento propios:
-    //   un fallo deja al usuario sin sesión ("sin sesión no hay operación", F-01 fase 1).
+    // Downstream no disponible: "Falla de autenticación: el Portal de Reservas redirige al inicio de sesión (I-01)"
+    //   (interface:portal-de-reservas→servidor-de-identidad-northwind, línea 113) — ver Auth.login().
+    // TODO(architecture): "Circuit breaker: [NOT DOCUMENTED]. MTTR: [NOT DOCUMENTED]" (misma parte, línea 113), y
+    //   "| timeout | [NOT DOCUMENTED] | [NOT DOCUMENTED] |", "| fallo parcial | [NOT DOCUMENTED] | [NOT DOCUMENTED] |",
+    //   "| versiones incompatibles | [NOT DOCUMENTED] | [NOT DOCUMENTED] |" (líneas 112, 115, 116). Sin timeout, reintento
+    //   ni circuit breaker propios: un fallo deja al usuario sin sesión ("sin sesión no hay operación", F-01 fase 1).
   };
 }
 

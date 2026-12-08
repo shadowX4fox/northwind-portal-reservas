@@ -1,15 +1,22 @@
 // Portal de Reservas → Servicio de Reservas (I-02): REST sobre HTTPS con JSON, contrato OpenAPI 3.1 (ADR-001).
 // El contrato es architecture/deps/servicio-de-reservas/openapi.yaml, copia byte a byte del dependency:servicio-de-reservas/openapi.yaml del build pack
-// de Portal de Reservas (1.10.2); los tipos de servicio-de-reservas.d.ts se generan de esa copia.
+// de Portal de Reservas (1.11.1); los tipos de servicio-de-reservas.d.ts se generan de esa copia.
 //
 // TODO(architecture): "archivo del contrato: [NOT DOCUMENTED — add contract reference to docs/05-integration-points.md]"
 //   (interface:portal-de-reservas→servicio-de-reservas, línea 34). Se usa el openapi.yaml que publica el Servicio de Reservas.
 // TODO(architecture): semántica de fallo del upstream no documentada — "| timeout | [NOT DOCUMENTED] | …",
-//   "| downstream no disponible | [NOT DOCUMENTED] | — |", "| fallo parcial | [NOT DOCUMENTED] | …",
-//   "| versiones incompatibles | [NOT DOCUMENTED] | …" (interface:portal-de-reservas→servicio-de-reservas, líneas 123–127).
+//   "| downstream no disponible | [NOT DOCUMENTED] | …", "| fallo parcial | [NOT DOCUMENTED] | …",
+//   "| versiones incompatibles | [NOT DOCUMENTED] | …" (interface:portal-de-reservas→servicio-de-reservas, líneas 124–128).
 //   El portal no fija timeout ni reintenta solo: muestra el fallo y el usuario decide reintentar.
 // TODO(architecture): "Garantía de orden entre solicitudes: [NOT DOCUMENTED]."
-//   (interface:portal-de-reservas→servicio-de-reservas, línea 84). El portal no asume ningún orden.
+//   (interface:portal-de-reservas→servicio-de-reservas, línea 85). El portal no asume ningún orden.
+//
+// Amenazas del límite TB-02 (security, § Amenazas), cuya mitigación vive en el Servicio de Reservas y Plataforma Northwind:
+// TODO(architecture): T4-D "Saturación del Servicio de Reservas por volumen de solicitudes públicas en I-02" — "Límite de
+//   tasa en el ingress o en el servicio: Not documented; solo HPA de Kubernetes (docs/07 § 9.3, docs/02 § 3)". El portal
+//   no reintenta solo ni consulta en segundo plano: cada solicitud la inicia el usuario.
+// TODO(architecture): T5-E "Escalada desde un pod comprometido del Servicio de Reservas por ejecución como root" —
+//   "Imagen firmada (ADR-005); usuario no root y network policies: Not documented". Fuera del alcance del portal.
 import { context, propagation, SpanKind, SpanStatusCode, trace } from '@opentelemetry/api';
 import { log, recordRequest, tracer } from '../telemetry/telemetry';
 import type { components, operations } from './servicio-de-reservas';

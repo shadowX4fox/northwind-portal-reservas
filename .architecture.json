@@ -2,6 +2,6 @@
   "server": "http://localhost:18080/mcp",
   "project": "northwind-reservas",
   "component": "portal-de-reservas",
-  "architecture_version": "1.10.2",
-  "pack_revision": "edb2cb3ba8122fe3952da149ac23f937dced7eff18538afe805f2052611bd4ff"
+  "architecture_version": "1.11.1",
+  "pack_revision": "26603f2757b597683ee71f83208025035e456a3c273d95a698d5748989dddf89"
 }
