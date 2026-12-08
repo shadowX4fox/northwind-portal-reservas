@@ -13,7 +13,7 @@ import { ATTR_SERVICE_NAME, ATTR_SERVICE_VERSION } from '@opentelemetry/semantic
 import { redact, redactText } from './redact';
 
 export const SERVICE_NAME = 'Portal de Reservas';
-export const SERVICE_VERSION = '1.0.2';
+export const SERVICE_VERSION = '1.0.3';
 const SCOPE = 'portal-de-reservas';
 
 export function initTelemetry(collectorUrl: string): void {
@@ -47,8 +47,10 @@ export const tracer = () => trace.getTracer(SCOPE, SERVICE_VERSION);
 // Métricas RED (tasa, errores, duración) por operación hacia el Servicio de Reservas (ADR-004).
 // TODO(architecture): presupuestos del componente no documentados — "| Latencia p99 | [NOT DOCUMENTED — run
 //   /sa-analysis:architecture-analysis latency-budget] |", ídem Error budget, Throughput (pico/sostenido) y Techo de costo
-//   (spec, líneas 145–149); las fases 1 y 2 de F-01/F-02/F-03 tienen "Latency budget: Not documented". Se mide cada
-//   operación contra la meta del flujo: F-01 ≤ 1 s p95, F-02 y F-03 ≤ 2 s p95.
+//   (spec, líneas 146–150); las fases 1 y 2 de F-01/F-02/F-03 tienen "Latency budget: Not documented", y los saltos del
+//   portal figuran "| Not documented | Untracked |" (spec, líneas 156–159), entre ellos "Portal de Reservas → Servidor de
+//   Identidad Northwind (I-01)". Se mide cada operación hacia el Servicio de Reservas contra la meta del flujo:
+//   F-01 ≤ 1 s p95, F-02 y F-03 ≤ 2 s p95.
 const meter = () => metrics.getMeter(SCOPE, SERVICE_VERSION);
 let red: ReturnType<typeof createRed> | undefined;
 function createRed() {
@@ -81,7 +83,7 @@ export function recordBookingConfirmation(durationMs: number): void {
 }
 
 // TODO(architecture): la meta dice "Tiempo hasta ver la disponibilidad, desde que el miembro abre "Salas" o cambia sede,
-//   fecha o franja, p95 ≤ 1 s" (spec, línea 154), pero el portal consulta cuando el miembro pulsa "Consultar" o una franja
+//   fecha o franja, p95 ≤ 1 s" (spec, línea 164), pero el portal consulta cuando el miembro pulsa "Consultar" o una franja
 //   sugerida, no al abrir "Salas" ni al cambiar sede, fecha o franja: el reloj arranca ahí.
 export function recordAvailability(durationMs: number): void {
   instruments().availability.record(durationMs);

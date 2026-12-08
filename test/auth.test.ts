@@ -15,7 +15,7 @@ function storagesContain(text: string): boolean {
   return false;
 }
 
-describe('autenticación con el Proveedor de Identidad Northwind', () => {
+describe('autenticación con el Servidor de Identidad Northwind', () => {
   const settings = authSettings('https://idp.example/realms/northwind', 'portal', 'https://portal.example');
 
   it('usa el flujo de código de autorización y renovación silenciosa', () => {
@@ -62,5 +62,13 @@ describe('autenticación con el Proveedor de Identidad Northwind', () => {
     await manager.storeUser(new User({ access_token: ACCESS, token_type: 'Bearer', profile: { sub: 'm', iss: '', aud: '', exp: 0, iat: 0 }, expires_at: 1 }));
     await auth.start({ pathname: '/', href: 'https://portal.example/' } as Location);
     expect(auth.accessToken()).toBeNull();
+  });
+
+  it('si la renovación silenciosa falla, redirige al inicio de sesión (I-01, downstream no disponible)', async () => {
+    const manager = new UserManager(settings);
+    const signin = vi.spyOn(manager, 'signinRedirect').mockResolvedValue(undefined);
+    new Auth(manager);
+    await manager.events._raiseSilentRenewError(new Error('Servidor de Identidad Northwind no disponible'));
+    expect(signin).toHaveBeenCalledOnce();
   });
 });

@@ -3,9 +3,9 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 const CONTRACTS = {
-  // asset:c4-descriptor.md del build pack de Portal de Reservas, 1.10.2 (pack_revision edb2cb3ba8122fe3952da149ac23f937dced7eff18538afe805f2052611bd4ff)
-  'architecture/c4-descriptor.md': 'a0305d3356a82b0d66d4cb340504e91b63e20d540434a6d9bd08f6061ba54154',
-  // dependency:servicio-de-reservas/openapi.yaml del build pack de Portal de Reservas, 1.10.2 (misma pack_revision)
+  // asset:c4-descriptor.md del build pack de Portal de Reservas, 1.11.1 (pack_revision 26603f2757b597683ee71f83208025035e456a3c273d95a698d5748989dddf89)
+  'architecture/c4-descriptor.md': '275d01b298dcd58eff8fd30b7d398881f16e6a5dc1f58d4970e4add5b6d1a93e',
+  // dependency:servicio-de-reservas/openapi.yaml del build pack de Portal de Reservas, 1.11.1 (misma pack_revision)
   'architecture/deps/servicio-de-reservas/openapi.yaml': '07537e884fe847a6b0ed94d4f5037e31634fe6dd3d79c08daf686d4aa98a7fc3',
 };
 
